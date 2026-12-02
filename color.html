@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14161a" id="tc">
+<title>Color Harmony Studio</title>
+<style>
+:root{--bg:#14161a;--card:#1d2026;--line:#2c3038;--tx:#eceef2;--mu:#9aa1ad;--ac:#3ac57c;--act:#000;--ac2:#7c3ac5}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Bengali","Kalpurush",sans-serif;line-height:1.4;padding:10px;transition:background .3s,color .3s}
+.wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.15rem}
+#stripe{height:6px;border-radius:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;transition:background .3s}
+.top{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.top{grid-template-columns:250px 1fr;align-items:center}}
+.wl{display:flex;flex-direction:column;align-items:center;gap:10px}
+#wheel{position:relative;width:min(62vw,230px);aspect-ratio:1;border-radius:50%;touch-action:none;cursor:crosshair;background:radial-gradient(closest-side,#808080,transparent),conic-gradient(from 0deg,hsl(0 100% 50%),hsl(60 100% 50%),hsl(120 100% 50%),hsl(180 100% 50%),hsl(240 100% 50%),hsl(300 100% 50%),hsl(360 100% 50%));box-shadow:0 0 0 5px var(--line)}
+#shade{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.mk{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0007;transform:translate(-50%,-50%);pointer-events:none}
+.mk.main{width:22px;height:22px;border-width:3px}
+.ctrl{display:flex;flex-direction:column;gap:9px}
+label{font-size:.78rem;color:var(--mu)}
+input[type=range]{width:100%;height:12px;border-radius:6px;appearance:none;-webkit-appearance:none;background:var(--line);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #000a}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #000a}
+.row{display:flex;gap:8px;align-items:center}
+#nat{width:42px;height:38px;border:none;border-radius:9px;background:none;padding:0;cursor:pointer}
+#hex{flex:1;min-width:0;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:0 10px;font-size:.95rem;font-family:monospace;text-transform:uppercase}
+button{font:inherit;font-size:.85rem;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}
+button.on{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.info{font-family:monospace;font-size:.75rem;color:var(--mu)}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.sw{border-radius:10px;padding:8px 9px;min-height:64px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;border:1px solid #0004}
+.sw b{font-size:.9rem;font-family:monospace}
+.sw small{font-size:.66rem;opacity:.85}
+.bar{display:flex;height:34px;border-radius:9px;overflow:hidden;flex:1}
+.bar div{display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.panel{max-height:340px;overflow-y:auto}
+.g2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:700px){.g2{grid-template-columns:1fr 1fr}}
+select{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:0 6px;font-size:.9rem;flex:1;min-width:0}
+.sample{border-radius:10px;padding:10px 12px;margin:8px 0;border:1px solid var(--line)}
+.sample big{display:block;font-size:1.2rem;font-weight:700}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.72rem;font-weight:700;margin:2px 3px 2px 0}
+.ok{background:#1f5c3a;color:#b9f5d2}
+.no{background:#5c1f2a;color:#f5b9c4}
+.trow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:.8rem;flex-wrap:wrap}
+.trow:first-child{border-top:none}
+.dot{width:24px;height:24px;border-radius:7px;flex:none;border:1px solid #0005}
+.cvg{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.cv span{font-size:.74rem;color:var(--mu)}
+.strip{display:flex;height:30px;border-radius:8px;overflow:hidden}
+.strip div{flex:1;cursor:pointer}
+.shg{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+.shg div{height:50px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:.7rem monospace;cursor:pointer;border:1px solid #0004}
+.pv{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:700px){.pv{grid-template-columns:150px 1fr}}
+.mock{border-radius:12px;padding:10px}
+.mh{border-radius:9px;padding:8px 10px;font-weight:700;display:flex;justify-content:space-between;font-size:.9rem}
+.mc{border-radius:9px;padding:10px;margin-top:8px;display:flex;flex-direction:column;gap:7px;font-size:.85rem}
+.mb{border:none;border-radius:9px;padding:8px 12px;font-weight:700;width:fit-content}
+.mchip{border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700;width:fit-content}
+.prog{height:7px;border-radius:4px;background:#8884;overflow:hidden}
+.prog i{display:block;height:100%;width:62%}
+textarea{width:100%;height:110px;resize:vertical;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:8px;font-family:monospace;font-size:.8rem;margin:8px 0}
+.saved{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.saved .strip{flex:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);background:var(--ac);color:var(--act);padding:8px 16px;border-radius:99px;font-weight:700;transition:transform .25s;pointer-events:none;z-index:9}
+#toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--mu);font-size:.72rem;padding:4px 2px 12px}
+footer a{color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>🎨 Color Harmony Studio</h1>
+<button id="theme" aria-label="থিম বদলান">☀️</button>
+</header>
+<div id="stripe"></div>
+
+<section class="card top">
+<div class="wl">
+<div id="wheel"><div id="shade"></div></div>
+<input type="range" id="lt" min="5" max="95" aria-label="উজ্জ্বলতা">
+</div>
+<div class="ctrl">
+<div class="row">
+<input type="color" id="nat" aria-label="কালার পিকার">
+<input id="hex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex কোড">
+<button id="rnd" title="র‍্যান্ডম">🎲</button>
+</div>
+<div class="info" id="info"></div>
+<div class="chips" id="types"></div>
+<div id="customCtl" hidden>
+<label for="cnt">রঙের সংখ্যা: <b id="cntv"></b></label>
+<input type="range" id="cnt" min="2" max="8">
+<label for="ang" style="display:block;margin-top:6px">কোণের ফারাক: <b id="angv"></b>°</label>
+<input type="range" id="ang" min="10" max="180">
+</div>
+</div>
+</section>
+
+<section class="card">
+<div class="pal" id="pal"></div>
+<div class="row" style="margin-top:8px"><div class="bar" id="bar"></div><button id="save">💾 সেভ</button></div>
+</section>
+
+<section class="card">
+<div class="tabs" id="tabs"></div>
+
+<div class="panel" id="p_ct">
+<div class="g2">
+<div>
+<div class="row"><select id="fg" aria-label="লেখার রঙ"></select><select id="bgc" aria-label="ব্যাকগ্রাউন্ড রঙ"></select></div>
+<div class="sample" id="sample"></div>
+<div id="badges"></div>
+</div>
+<div id="ctable"></div>
+</div>
+</div>
+
+<div class="panel" id="p_cv"><div class="cvg" id="cvd"></div></div>
+
+<div class="panel" id="p_pv">
+<div class="pv">
+<div class="chips" id="modes" style="align-content:flex-start"></div>
+<div class="mock" id="mock"></div>
+</div>
+</div>
+
+<div class="panel" id="p_ex">
+<div class="chips" id="fmts"></div>
+<textarea id="out" readonly></textarea>
+<button id="copyOut">📋 কপি</button>
+</div>
+
+<div class="panel" id="p_sh"><div class="shg" id="shades"></div></div>
+
+<div class="panel" id="p_sv"><div id="saved"></div></div>
+</section>
+
+<footer>
+Creator: Mohammod Abdul Awal · Dept. of English, National University ·
+<a href="mailto:awal.sorkar.144@gmail.com">awal.sorkar.144@gmail.com</a>
+</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const TYPES=[['comp','পরিপূরক','Complementary'],['split','স্প্লিট','Split Complementary'],['mono','একরঙা','Monochromatic'],['analog','পাশাপাশি','Analogous'],['triad','ট্রায়াডিক','Triadic'],['tetrad','টেট্রাডিক','Tetradic'],['square','স্কয়ার','Square'],['custom','কাস্টম','Custom']];
+const TABS=[['ct','কন্ট্রাস্ট'],['cv','ব্লাইন্ড'],['pv','প্রিভিউ'],['ex','এক্সপোর্ট'],['sh','শেড'],['sv','সেভ']];
+const OFFS={comp:[0,180],split:[0,150,210],analog:[-30,0,30],triad:[0,120,240],tetrad:[0,60,180,240],square:[0,90,180,270]};
+const CVD=[['প্রোটানোপিয়া (লাল দেখে না)',[[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]]],['ডিউটারানোপিয়া (সবুজ দেখে না)',[[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.01182,.04294,.968881]]],['ট্রাইটানোপিয়া (নীল দেখে না)',[[1.255528,-.076749,-.178779],[-.078411,.930809,.147602],[.004733,.691367,.3039]]],['অ্যাক্রোমাটোপিয়া (সাদা-কালো)',null]];
+const S={h:150,s:55,l:50,type:'triad',count:5,angle:30,fg:'#FFFFFF',bg:'',mode:'light',fmt:'css',tab:'ct',theme:'dark'};
+let P=[];
+try{const t=localStorage.getItem('chs_theme');if(t)S.theme=t}catch(e){}
+
+function hsl2rgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return[Math.round(h),Math.round(s*100),Math.round(l*100)]}
+const rgb2hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+function hex2rgb(x){x=x.trim().replace('#','');if(/^[0-9a-f]{3}$/i.test(x))x=x.split('').map(c=>c+c).join('');if(!/^[0-9a-f]{6}$/i.test(x))return null;return[0,2,4].map(i=>parseInt(x.substr(i,2),16))}
+const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const gam=v=>{v=clamp(v,0,1);return Math.round(255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))};
+const lum=c=>.2126*lin(c[0])+.7152*lin(c[1])+.0722*lin(c[2]);
+function ratio(a,b){const x=lum(hex2rgb(a)),y=lum(hex2rgb(b));return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const bestText=h=>ratio(h,'#FFFFFF')>=ratio(h,'#000000')?'#FFFFFF':'#000000';
+const grade=r=>r>=7?['AAA','ok']:r>=4.5?['AA','ok']:r>=3?['AA Large','ok']:['Fail','no'];
+function cvd(hex,m){const c=hex2rgb(hex).map(lin);if(!m){const g=gam(.2126*c[0]+.7152*c[1]+.0722*c[2]);return rgb2hex([g,g,g])}return rgb2hex(m.map(r=>gam(r[0]*c[0]+r[1]*c[1]+r[2]*c[2])))}
+
+function build(){
+const{h,s,l,type,count,angle}=S;
+let list;
+if(type==='mono')list=[-30,-15,0,15,30].map(d=>({h,s,l:clamp(l+d,6,96)}));
+else{
+const off=type==='custom'?Array.from({length:count},(_,i)=>i*angle):OFFS[type];
+list=off.map(o=>({h:(h+o+720)%360,s,l}));
+}
+return list.map(c=>{const rgb=hsl2rgb(c.h,c.s,c.l);return{h:c.h,s:c.s,l:c.l,rgb,hex:rgb2hex(rgb)}});
+}
+
+function applyTheme(){
+const d=S.theme==='dark',h=S.h,n=P.length,st=document.documentElement.style;
+const acc=c=>rgb2hex(hsl2rgb(c.h,clamp(c.s,45,95),d?clamp(c.l,55,72):clamp(c.l,30,44)));
+const a1=acc(P[0]),a2=acc(P[1%n]);
+const bg=d?`hsl(${h} 28% 8%)`:`hsl(${h} 38% 95%)`;
+st.setProperty('--bg',bg);
+st.setProperty('--card',d?`hsl(${h} 24% 12%)`:`hsl(${h} 30% 99%)`);
+st.setProperty('--line',d?`hsl(${h} 20% 22%)`:`hsl(${h} 24% 84%)`);
+st.setProperty('--tx',d?`hsl(${h} 20% 94%)`:`hsl(${h} 25% 12%)`);
+st.setProperty('--mu',d?`hsl(${h} 12% 68%)`:`hsl(${h} 12% 36%)`);
+st.setProperty('--ac',a1);st.setProperty('--act',bestText(a1));st.setProperty('--ac2',a2);
+$('stripe').style.background=`linear-gradient(90deg,${P.map(c=>c.hex).join(',')})`;
+$('theme').textContent=d?'☀️':'🌙';
+$('tc').setAttribute('content',rgb2hex(hsl2rgb(h,d?28:38,d?8:95)));
+}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1300)}
+function copy(t){
+const done=()=>toast(t.length>14?'কপি হয়েছে ✓':'কপি: '+t);
+if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();
+function fb(){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()}
+}
+function setHex(v){const r=hex2rgb(v);if(!r)return false;const q=rgb2hsl(...r);S.h=q[0];S.s=q[1];S.l=clamp(q[2],5,95);return true}
+
+function renderWheel(){
+const w=$('wheel');w.querySelectorAll('.mk').forEach(e=>e.remove());
+const add=(h,s,hex,main)=>{const d=document.createElement('div');d.className='mk'+(main?' main':'');const a=h*Math.PI/180;d.style.left=(50+s/2*Math.sin(a))+'%';d.style.top=(50-s/2*Math.cos(a))+'%';d.style.background=hex;w.appendChild(d)};
+P.forEach((c,i)=>add(c.h,c.s,c.hex,i===0&&S.type!=='mono'));
+if(S.type==='mono')add(S.h,S.s,rgb2hex(hsl2rgb(S.h,S.s,S.l)),true);
+$('shade').style.background=S.l<50?`rgba(0,0,0,${(50-S.l)/50})`:`rgba(255,255,255,${(S.l-50)/50})`;
+}
+
+function renderControls(){
+const base=rgb2hex(hsl2rgb(S.h,S.s,S.l));
+const lt=$('lt');lt.value=S.l;lt.style.background=`linear-gradient(90deg,hsl(${S.h} ${S.s}% 5%),hsl(${S.h} ${S.s}% 50%),hsl(${S.h} ${S.s}% 95%))`;
+if(document.activeElement!==$('hex'))$('hex').value=base;
+$('nat').value=base.toLowerCase();
+$('info').textContent=`RGB ${hsl2rgb(S.h,S.s,S.l).join(', ')} · HSL ${S.h}°, ${S.s}%, ${S.l}%`;
+$('types').innerHTML=TYPES.map(t=>`<button data-type="${t[0]}" title="${t[2]}" class="${S.type===t[0]?'on':''}">${t[1]}</button>`).join('');
+$('customCtl').hidden=S.type!=='custom';
+$('cnt').value=S.count;$('cntv').textContent=S.count;$('ang').value=S.angle;$('angv').textContent=S.angle;
+}
+
+function renderPalette(){
+$('pal').innerHTML=P.map(c=>{const t=bestText(c.hex);return`<div class="sw" data-copy="${c.hex}" style="background:${c.hex};color:${t}"><b>${c.hex}</b><small>hsl ${Math.round(c.h)},${c.s}%,${c.l}%</small></div>`}).join('');
+const n=P.length,w=[60,30,10],cols=[P[0],P[1%n],P[2%n]];
+$('bar').innerHTML=cols.map((c,i)=>`<div style="flex:${w[i]};background:${c.hex};color:${bestText(c.hex)}">${w[i]}%</div>`).join('');
+$('shades').innerHTML=[95,85,75,65,55,45,35,25,15].map(l=>{const x=rgb2hex(hsl2rgb(S.h,S.s,l));return`<div data-copy="${x}" style="background:${x};color:${bestText(x)}">${x}</div>`}).join('');
+}
+
+function renderContrast(){
+const opts=[...new Set([...P.map(c=>c.hex),'#FFFFFF','#000000'])];
+if(!opts.includes(S.fg))S.fg='#FFFFFF';
+if(!opts.includes(S.bg))S.bg=P[0].hex;
+const mk=v=>opts.map(o=>`<option value="${o}"${o===v?' selected':''}>${o}</option>`).join('');
+$('fg').innerHTML=mk(S.fg);$('bgc').innerHTML=mk(S.bg);
+const r=ratio(S.fg,S.bg),g=grade(r);
+$('sample').style.cssText=`background:${S.bg};color:${S.fg}`;
+$('sample').innerHTML=`<big>Aa — নমুনা লেখা</big><span>ছোট লেখা কেমন দেখাচ্ছে দেখুন</span>`;
+const p=(t,ok)=>`<span class="pill ${ok?'ok':'no'}">${t}</span>`;
+$('badges').innerHTML=`<b>${r.toFixed(2)} : 1</b> (${g[0]})<br>`+p('লেখা AA',r>=4.5)+p('লেখা AAA',r>=7)+p('বড় লেখা',r>=3)+p('UI',r>=3);
+$('ctable').innerHTML=P.map(c=>{const a=ratio('#FFFFFF',c.hex),b=ratio('#000000',c.hex),ga=grade(a),gb=grade(b);return`<div class="trow"><div class="dot" style="background:${c.hex}"></div><span>সাদা ${a.toFixed(1)} <span class="pill ${ga[1]}">${ga[0]}</span></span><span>কালো ${b.toFixed(1)} <span class="pill ${gb[1]}">${gb[0]}</span></span></div>`}).join('');
+}
+
+function renderCvd(){
+$('cvd').innerHTML=CVD.map(m=>`<div class="cv"><span>${m[0]}</span><div class="strip">${P.map(c=>`<div style="background:${cvd(c.hex,m[1])}"></div>`).join('')}</div></div>`).join('');
+}
+
+function renderMock(){
+$('modes').innerHTML=[['light','☀️ লাইট'],['dark','🌙 ডার্ক']].map(m=>`<button data-mode="${m[0]}" class="${S.mode===m[0]?'on':''}">${m[1]}</button>`).join('');
+const n=P.length,p0=P[0].hex,p1=P[1%n].hex,p2=P[2%n].hex,d=S.mode==='dark';
+const card=d?'#1b1e25':'#ffffff',tx=d?'#eceef2':'#1a1d24';
+$('mock').style.background=d?'#0f1115':'#f3f4f7';
+$('mock').innerHTML=`<div class="mh" style="background:${p0};color:${bestText(p0)}"><span>☰ আমার অ্যাপ</span><span>●</span></div>
+<div class="mc" style="background:${card};color:${tx};border:2px solid ${p0}">
+<b>স্বাগতম! 👋</b>
+<span style="opacity:.8">এই কার্ডটা আপনার প্যালেটের রঙে সাজানো।</span>
+<span class="mchip" style="background:${p2};color:${bestText(p2)}">নতুন</span>
+<div class="prog"><i style="background:${p2}"></i></div>
+<button class="mb" style="background:${p1};color:${bestText(p1)}">শুরু করুন</button>
+</div>`;
+}
+
+function exportText(){
+const h=P.map(c=>c.hex);
+if(S.fmt==='json')return JSON.stringify(h,null,2);
+if(S.fmt==='xml')return'<resources>\n'+h.map((x,i)=>`    <color name="color_${i+1}">${x}</color>`).join('\n')+'\n</resources>';
+return':root{\n'+h.map((x,i)=>`  --color-${i+1}: ${x};`).join('\n')+'\n}';
+}
+function renderExport(){
+$('fmts').innerHTML=[['css','CSS'],['json','JSON'],['xml','Android XML']].map(f=>`<button data-fmt="${f[0]}" class="${S.fmt===f[0]?'on':''}">${f[1]}</button>`).join('');
+$('out').value=exportText();
+}
+
+function loadSaved(){try{return JSON.parse(localStorage.getItem('chs_saved')||'[]')}catch(e){return[]}}
+function storeSaved(a){try{localStorage.setItem('chs_saved',JSON.stringify(a))}catch(e){toast('সেভ করা গেল না')}}
+function renderSaved(){
+const a=loadSaved();
+$('saved').innerHTML=a.length?a.map((x,i)=>`<div class="saved"><div class="strip" data-load="${i}">${x.colors.map(c=>`<div style="background:${c}"></div>`).join('')}</div><button data-del="${i}" aria-label="মুছুন">✕</button></div>`).join(''):'<span class="info">এখনো কিছু সেভ করা হয়নি</span>';
+}
+
+function renderTabs(){
+$('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+TABS.forEach(t=>{$('p_'+t[0]).hidden=S.tab!==t[0]});
+}
+
+function render(){
+P=build();
+applyTheme();renderControls();renderWheel();renderPalette();renderContrast();renderCvd();renderMock();renderExport();renderTabs();
+}
+
+const W=$('wheel');let drag=false;
+function pick(e){
+const r=W.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+S.h=Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360);
+S.s=Math.round(clamp(Math.hypot(dx,dy)/(r.width/2)*100,0,100));
+render();
+}
+W.addEventListener('pointerdown',e=>{drag=true;W.setPointerCapture(e.pointerId);pick(e)});
+W.addEventListener('pointermove',e=>{if(drag)pick(e)});
+W.addEventListener('pointerup',()=>{drag=false});
+W.addEventListener('pointercancel',()=>{drag=false});
+
+$('lt').addEventListener('input',e=>{S.l=+e.target.value;render()});
+$('hex').addEventListener('input',e=>{if(setHex(e.target.value))render()});
+$('hex').addEventListener('blur',render);
+$('nat').addEventListener('input',e=>{setHex(e.target.value);render()});
+$('rnd').addEventListener('click',()=>{S.h=Math.floor(Math.random()*360);S.s=45+Math.floor(Math.random()*45);S.l=38+Math.floor(Math.random()*25);render()});
+$('cnt').addEventListener('input',e=>{S.count=+e.target.value;render()});
+$('ang').addEventListener('input',e=>{S.angle=+e.target.value;render()});
+$('fg').addEventListener('change',e=>{S.fg=e.target.value;renderContrast()});
+$('bgc').addEventListener('change',e=>{S.bg=e.target.value;renderContrast()});
+$('copyOut').addEventListener('click',()=>copy($('out').value));
+$('theme').addEventListener('click',()=>{S.theme=S.theme==='dark'?'light':'dark';try{localStorage.setItem('chs_theme',S.theme)}catch(e){}applyTheme()});
+$('save').addEventListener('click',()=>{
+const a=loadSaved();
+a.unshift({h:S.h,s:S.s,l:S.l,type:S.type,count:S.count,angle:S.angle,colors:P.map(c=>c.hex)});
+storeSaved(a.slice(0,30));renderSaved();toast('সেভ হয়েছে ✓');
+});
+document.addEventListener('click',e=>{
+const t=e.target.closest('[data-copy],[data-type],[data-mode],[data-fmt],[data-load],[data-del],[data-tab]');
+if(!t)return;
+const d=t.dataset;
+if(d.copy)return copy(d.copy);
+if(d.type){S.type=d.type;return render()}
+if(d.tab){S.tab=d.tab;return renderTabs()}
+if(d.mode){S.mode=d.mode;return renderMock()}
+if(d.fmt){S.fmt=d.fmt;return renderExport()}
+if(d.load!==undefined){const x=loadSaved()[+d.load];if(x){Object.assign(S,{h:x.h,s:x.s,l:x.l,type:x.type,count:x.count,angle:x.angle});render();window.scrollTo({top:0,behavior:'smooth'})}return}
+if(d.del!==undefined){const a=loadSaved();a.splice(+d.del,1);storeSaved(a);renderSaved()}
+});
+
+render();
+renderSaved();
+</script>
+</body>
+</html>
