@@ -22,6 +22,8 @@ main{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:fle
 .sq{position:relative;display:grid;place-items:center;line-height:1}
 .dk{background:#769656}.lt{background:#eeeed2}
 .lm{box-shadow:inset 0 0 0 99px rgba(255,235,60,.5)}.se{box-shadow:inset 0 0 0 99px rgba(255,235,60,.7)}.bm{box-shadow:inset 0 0 0 99px rgba(60,170,255,.55)}
+.bg{position:absolute;top:2%;right:2%;width:.44em;height:.44em;border-radius:50%;display:grid;place-items:center;font:700 .27em/1 system-ui;color:#fff;z-index:6;pointer-events:none;box-shadow:0 0 0 .03em #0006}
+.ar{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .kc{background-image:radial-gradient(circle,#e33 0,#e33 30%,transparent 72%)}
 .dt{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.2);pointer-events:none}
 .rg{position:absolute;inset:2%;border-radius:50%;border:.1em solid rgba(0,0,0,.2);pointer-events:none}
@@ -164,14 +166,18 @@ render();ui();if(mode=='ai'&&G.pl=='b')ai()}
 function render(){const r=R,v=r?(r.tmp||r.S[r.pv?r.k-1:r.k]):cur(),fr=(r?r.mode:G.mode)=='fr';
 let lm=null,bm=null;
 if(r){if(r.tmp)lm=r.lm;else{const j=r.pv?r.k-2:r.k-1;lm=j>=0?r.M[j]:null;if(r.pv&&r.an[r.k-1])bm=r.an[r.k-1].bm}}else lm=G.M[G.M.length-1];
+let ar=null,bg=null;if(r&&!r.tmp){const z=r.an[r.k-1];if(z&&z.loss>=15)ar=z.bm;if(!r.pv&&z)bg=[r.M[r.k-1].to,z.loss]}
 const ks=E.chk(v,v.t)?v.b.indexOf(v.t+'K'):-1;let h='';
 for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){const rk=flip?dr:7-dr,f=flip?7-dc:dc,i=rk*8+f,p=v.b[i];
 let c='sq '+((rk+f)%2?'lt':'dk');
 if(lm&&(lm.from==i||lm.to==i))c+=' lm';if(bm&&(bm.from==i||bm.to==i))c+=' bm';if(!r&&sel===i)c+=' se';if(ks===i)c+=' kc';
 h+=`<div class="${c}" data-i="${i}">`+(dc==0?`<i class="co r">${rk+1}</i>`:'')+(dr==7?`<i class="co f">${'abcdefgh'[f]}</i>`:'')
 +(p?`<svg class="pc ${p[0]}${fr&&p[0]=='b'?' up':''}" viewBox="0 0 45 45"><use href="#${p[1]}"/></svg>`:'')
-+(!r&&ls.some(m=>m.to==i)?`<b class="${p?'rg':'dt'}"></b>`:'')+'</div>'}
++(!r&&ls.some(m=>m.to==i)?`<b class="${p?'rg':'dt'}"></b>`:'')+(bg&&bg[0]==i?bdg(bg[1]):'')+'</div>'}
+if(ar){const P=q=>[(flip?7-(q&7):q&7)+.5,(flip?q>>3:7-(q>>3))+.5],[a,b]=P(ar.from),[c,d]=P(ar.to),l=Math.hypot(c-a,d-b),ux=(c-a)/l,uy=(d-b)/l,hl=.4,hw=.3,bx=c-ux*hl,by=d-uy*hl;
+h+=`<svg class="ar" viewBox="0 0 8 8"><g fill="#2e9e44" stroke="#2e9e44" opacity=".85"><line x1="${a}" y1="${b}" x2="${bx}" y2="${by}" stroke-width=".17" stroke-linecap="round"/><polygon stroke="none" points="${c},${d} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}"/></g></svg>`}
 $('bd').innerHTML=h}
+function bdg(l){const t=l<15?['★','#5a9a3a']:l<50?['✓','#8a9a3a']:l<110?['?!','#d9a021']:l<300?['?','#e0702a']:['??','#d33'];return`<span class="bg" style="background:${t[1]}">${t[0]}</span>`}
 
 function slide(a,b){const bd=$('bd'),A=bd.querySelector('[data-i="'+a+'"]'),B=bd.querySelector('[data-i="'+b+'"]'),pc=A&&A.querySelector('.pc');if(!pc)return Promise.resolve();
 const br=bd.getBoundingClientRect(),ar=A.getBoundingClientRect(),cr=B.getBoundingClientRect(),c=pc.cloneNode(true);
