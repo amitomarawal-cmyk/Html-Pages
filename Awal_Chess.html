@@ -22,7 +22,7 @@ main{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:fle
 .sq{position:relative;display:grid;place-items:center;line-height:1}
 .dk{background:#769656}.lt{background:#eeeed2}
 .lm{box-shadow:inset 0 0 0 99px rgba(255,235,60,.5)}.se{box-shadow:inset 0 0 0 99px rgba(255,235,60,.7)}.bm{box-shadow:inset 0 0 0 99px rgba(60,170,255,.55)}
-.bg{position:absolute;top:2%;right:2%;width:.44em;height:.44em;border-radius:50%;display:grid;place-items:center;font:700 .27em/1 system-ui;color:#fff;z-index:6;pointer-events:none;box-shadow:0 0 0 .03em #0006}
+.bg{position:absolute;top:1%;right:1%;width:.52em;height:.52em;border-radius:50%;display:grid;place-items:center;color:#fff;z-index:6;pointer-events:none;border:.04em solid #fff;box-shadow:0 .02em .08em #0008}.bg i{font:800 .3em/1 system-ui;font-style:normal;letter-spacing:-.02em}
 .ar{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .kc{background-image:radial-gradient(circle,#e33 0,#e33 30%,transparent 72%)}
 .dt{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.2);pointer-events:none}
@@ -166,18 +166,18 @@ render();ui();if(mode=='ai'&&G.pl=='b')ai()}
 function render(){const r=R,v=r?(r.tmp||r.S[r.pv?r.k-1:r.k]):cur(),fr=(r?r.mode:G.mode)=='fr';
 let lm=null,bm=null;
 if(r){if(r.tmp)lm=r.lm;else{const j=r.pv?r.k-2:r.k-1;lm=j>=0?r.M[j]:null;if(r.pv&&r.an[r.k-1])bm=r.an[r.k-1].bm}}else lm=G.M[G.M.length-1];
-let ar=null,bg=null;if(r&&!r.tmp){const z=r.an[r.k-1];if(z&&z.loss>=15)ar=z.bm;if(!r.pv&&z)bg=[r.M[r.k-1].to,z.loss]}
+let ar=null,bg=null;if(r){if(r.tmp){const z=r.tb;if(z){bg=[z.to,z.loss];if(z.loss>=15)ar=z.bm}}else{const z=r.an[r.k-1];if(z&&z.loss>=15)ar=z.bm;if(!r.pv&&z)bg=[r.M[r.k-1].to,z.loss]}}
 const ks=E.chk(v,v.t)?v.b.indexOf(v.t+'K'):-1;let h='';
 for(let dr=0;dr<8;dr++)for(let dc=0;dc<8;dc++){const rk=flip?dr:7-dr,f=flip?7-dc:dc,i=rk*8+f,p=v.b[i];
 let c='sq '+((rk+f)%2?'lt':'dk');
-if(lm&&(lm.from==i||lm.to==i))c+=' lm';if(bm&&(bm.from==i||bm.to==i))c+=' bm';if(!r&&sel===i)c+=' se';if(ks===i)c+=' kc';
+if(lm&&(lm.from==i||lm.to==i))c+=' lm';if(bm&&(bm.from==i||bm.to==i))c+=' bm';if(sel===i)c+=' se';if(ks===i)c+=' kc';
 h+=`<div class="${c}" data-i="${i}">`+(dc==0?`<i class="co r">${rk+1}</i>`:'')+(dr==7?`<i class="co f">${'abcdefgh'[f]}</i>`:'')
 +(p?`<svg class="pc ${p[0]}${fr&&p[0]=='b'?' up':''}" viewBox="0 0 45 45"><use href="#${p[1]}"/></svg>`:'')
-+(!r&&ls.some(m=>m.to==i)?`<b class="${p?'rg':'dt'}"></b>`:'')+(bg&&bg[0]==i?bdg(bg[1]):'')+'</div>'}
++(ls.some(m=>m.to==i)?`<b class="${p?'rg':'dt'}"></b>`:'')+(bg&&bg[0]==i?bdg(bg[1]):'')+'</div>'}
 if(ar){const P=q=>[(flip?7-(q&7):q&7)+.5,(flip?q>>3:7-(q>>3))+.5],[a,b]=P(ar.from),[c,d]=P(ar.to),l=Math.hypot(c-a,d-b),ux=(c-a)/l,uy=(d-b)/l,hl=.4,hw=.3,bx=c-ux*hl,by=d-uy*hl;
 h+=`<svg class="ar" viewBox="0 0 8 8"><g fill="#2e9e44" stroke="#2e9e44" opacity=".85"><line x1="${a}" y1="${b}" x2="${bx}" y2="${by}" stroke-width=".17" stroke-linecap="round"/><polygon stroke="none" points="${c},${d} ${bx-uy*hw},${by+ux*hw} ${bx+uy*hw},${by-ux*hw}"/></g></svg>`}
 $('bd').innerHTML=h}
-function bdg(l){const t=l<15?['★','#5a9a3a']:l<50?['✓','#8a9a3a']:l<110?['?!','#d9a021']:l<300?['?','#e0702a']:['??','#d33'];return`<span class="bg" style="background:${t[1]}">${t[0]}</span>`}
+function bdg(l){const t=l<15?['★','#5a9a3a']:l<50?['✓','#8a9a3a']:l<110?['?!','#d9a021']:l<300?['?','#e0702a']:['??','#d33'];return`<span class="bg" style="background:${t[1]}"><i>${t[0]}</i></span>`}
 
 function slide(a,b){const bd=$('bd'),A=bd.querySelector('[data-i="'+a+'"]'),B=bd.querySelector('[data-i="'+b+'"]'),pc=A&&A.querySelector('.pc');if(!pc)return Promise.resolve();
 const br=bd.getBoundingClientRect(),ar=A.getBoundingClientRect(),cr=B.getBoundingClientRect(),c=pc.cloneNode(true);
@@ -201,7 +201,7 @@ async function ai(){const id=G.id,d=+$('df').value;busy=1;$('th').hidden=false;
 const r=await call('find',cur(),{d,ms:{2:500,4:1500,6:3000}[d]});$('th').hidden=true;
 if(id!=G.id||G.over)return;if(!r){busy=0;return}play(r.m)}
 
-$('bd').onclick=async e=>{const c=e.target.closest('.sq');if(!c||R||busy||G.over)return;const s=cur();if(G.mode=='ai'&&s.t!=G.pl)return;
+$('bd').onclick=async e=>{const c=e.target.closest('.sq');if(!c)return;if(R)return rclick(+c.dataset.i);if(busy||G.over)return;const s=cur();if(G.mode=='ai'&&s.t!=G.pl)return;
 const i=+c.dataset.i,p=s.b[i];
 if(sel!=null){const m=ls.filter(x=>x.to==i);if(m.length){let mv=m[0];
 if(mv.pr){const q=await ask('কোন ঘুঁটিতে উন্নীত করবে?',[['♛ কুইন','Q'],['♜ রুক','R'],['♝ বিশপ','B'],['♞ নাইট','N']]);mv=m.find(x=>x.pr==q)}
@@ -209,6 +209,15 @@ return play(mv)}}
 if(p&&p[0]==s.t&&i!=sel){sel=i;ls=E.legal(s).filter(x=>x.from==i)}else{sel=null;ls=[]}
 render()};
 
+async function rclick(i){const r=R;if(r.bz||r.dg)return;const s=r.tmp||r.S[r.pv?r.k-1:r.k],p=s.b[i];
+if(sel!=null){const m=ls.filter(x=>x.to==i);if(m.length){let mv=m[0];
+if(mv.pr){const q=await ask('কোন ঘুঁটিতে উন্নীত করবে?',[['♛ কুইন','Q'],['♜ রুক','R'],['♝ বিশপ','B'],['♞ নাইট','N']]);mv=m.find(x=>x.pr==q);if(R!==r)return}
+r.bz=1;sel=null;ls=[];r.pv=0;render();await slide(mv.from,mv.to);r.bz=0;if(R!==r)return;
+const L=E.legal(s),sn=E.san(s,mv,L),n=E.apply(s,mv);r.tmp=n;r.lm=mv;r.tb=null;r.dm='';render();rv();ui();
+const a=await call('ana',s,mv);if(R!==r||r.tmp!==n)return;const cl=x=>Math.max(-1500,Math.min(1500,x));
+const loss=E.sm(a.bm,mv)?0:Math.max(0,cl(a.bs)-cl(a.ps));r.tb={to:mv.to,loss,bm:a.bm,sn,bsan:E.san(s,a.bm,L)};render();rv();return}}
+if(p&&p[0]==s.t&&i!=sel){sel=i;ls=E.legal(s).filter(x=>x.from==i)}else{sel=null;ls=[]}
+render()}
 function resText(g){const nm=c=>g.mode=='fr'?(c=='w'?'সাদা':'কালো'):(c==g.pl?'তুমি':'কম্পিউটার');
 return g.res=='d'?'ড্র — '+WHY[g.why]:nm(g.res)+(g.mode=='ai'&&g.res==g.pl?' জিতেছো':' জিতেছে')+' — '+WHY[g.why]}
 async function finish(res,why){if(G.over)return;G.id++;G.over={res,why};busy=0;$('th').hidden=true;ui();
@@ -270,24 +279,25 @@ if(!o.length)o.push('এই চালে ঘুঁটিগুলো আরও �
 return o.join(' ')+' মূল্যায়ন '+f1(a.ps)+' → '+f1(a.bs)+'।'}
 function rv(){const r=R;if(!r)return;const k=r.k,a=r.an[k-1];
 let h=`<h3>গেম রিভিউ — বিশ্লেষণ ${tx(r.an.length)}/${tx(r.M.length)}</h3><div class="nv"><button data-n="0">⏮</button><button data-n="-1">◀</button><button data-n="1">▶</button><button data-n="9">⏭</button><button data-n="x">ফিরে এসো</button></div>`;
-if(k>0){const c=r.S[k-1].t;h+=`<p><b>${tx(Math.ceil(k/2))}${c=='w'?'.':'...'} ${r.N[k-1]}</b> (${c=='w'?'সাদা':'কালো'})`;
+if(r.tmp){const z=r.tb;h+='<p>তোমার চাল: <b>'+(z?z.sn:'')+'</b>';if(!z)h+=' — বিশ্লেষণ চলছে…</p>';else{const l=lab(z.loss);h+=` — <b style="color:${l[1]}">${l[0]}</b></p>`;if(z.loss>=15)h+=`<p>সঠিক চাল: <b>${z.bsan}</b></p>`}}
+else if(k>0){const c=r.S[k-1].t;h+=`<p><b>${tx(Math.ceil(k/2))}${c=='w'?'.':'...'} ${r.N[k-1]}</b> (${c=='w'?'সাদা':'কালো'})`;
 if(!a)h+=' — বিশ্লেষণ চলছে…</p>';
 else{const l=lab(a.loss);h+=` — <b style="color:${l[1]}">${l[0]}</b></p>`;
 if(a.loss>=15)h+=`<p>ভালো হতো: <b>${a.bsan}</b></p><p>${why(r,k-1,a)}</p><button data-n="b">সেরা চাল দেখো</button> <button data-n="l">একটু খেলে দেখো</button>`;
 else h+='<p>ইঞ্জিনের পছন্দের চালের কাছাকাছি।</p>'}}
 if(r.dm)h+='<p>'+r.dm+'</p>';$('rv').innerHTML=h}
-$('rv').onclick=async e=>{const n=e.target.dataset.n,r=R;if(!r||n==null||r.bz)return;
+$('rv').onclick=async e=>{const n=e.target.dataset.n,r=R;if(!r||n==null||r.bz)return;sel=null;ls=[];
 if(n=='x'){R=null;flip=G.mode=='ai'&&G.pl=='b';$('rv').hidden=true;render();ui();return}
 if(n=='l')return demo();
 if(n=='b'){r.pv=1;r.tmp=null;r.dm=''}
 else{if((n=='1'||n=='-1')&&!r.pv&&!r.tmp){const m=n=='1'?r.M[r.k]:r.M[r.k-1];if(m){r.bz=1;await mslide(m,n=='-1');r.bz=0;if(R!==r)return}}
 r.pv=0;r.tmp=null;r.dm='';r.k=n=='0'?0:n=='9'?r.M.length:Math.max(0,Math.min(r.M.length,r.k+ +n))}
 render();rv();ui()};
-$('ml').onclick=e=>{const k=e.target.dataset.k;if(R&&k&&+k<=R.M.length){R.k=+k;R.pv=0;R.tmp=null;R.dm='';render();rv();ui()}};
+$('ml').onclick=e=>{const k=e.target.dataset.k;if(R&&k&&+k<=R.M.length){sel=null;ls=[];R.k=+k;R.pv=0;R.tmp=null;R.dm='';render();rv();ui()}};
 async function demo(){const r=R,j=r.k-1;r.pv=0;const ln=await call('line',r.S[j],r.an[j].bm);if(R!==r)return;
-let s=r.S[j];r.tmp=s;r.lm=null;r.dm='';render();ui();const sn=[];
-for(const m of ln){await new Promise(z=>setTimeout(z,500));if(R!==r||!r.tmp)return;await slide(m.from,m.to);if(R!==r||!r.tmp)return;
-sn.push(E.san(s,m,E.legal(s)));s=E.apply(s,m);r.tmp=s;r.lm=m;r.dm='লাইন: <b>'+sn.join(' ')+'</b>';render();rv();ui()}}
+let s=r.S[j];r.tmp=s;r.tb=null;r.dg=1;r.lm=null;r.dm='';sel=null;ls=[];render();ui();const sn=[];
+for(const m of ln){await new Promise(z=>setTimeout(z,500));if(R!==r||!r.tmp){if(R===r)r.dg=0;return}await slide(m.from,m.to);if(R!==r||!r.tmp){if(R===r)r.dg=0;return}
+sn.push(E.san(s,m,E.legal(s)));s=E.apply(s,m);r.tmp=s;r.lm=m;r.dm='লাইন: <b>'+sn.join(' ')+'</b>';render();rv();ui()}r.dg=0}
 
 newGame();
 </script></body></html>
