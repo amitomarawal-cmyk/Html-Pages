@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MIDI কিবোর্ড</title>
+<style>
+:root{--w:56px;--bg:#14151a;--p:#232530;--ac:#ff9f43}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#eee;font:14px system-ui,'Noto Sans Bengali',sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh}
+#bar{display:flex;gap:6px;padding:6px;background:var(--p);overflow-x:auto;align-items:center;flex-shrink:0}
+#bar>*{flex-shrink:0}
+button,select{background:#343748;color:#fff;border:0;border-radius:8px;padding:8px 11px;font:inherit}
+button.on{background:var(--ac);color:#111}
+#set{display:none;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;padding:8px 10px;background:#1b1c24;flex-shrink:0;max-height:38vh;overflow:auto}
+#set.show{display:grid}
+#set label{display:flex;flex-direction:column;font-size:12px;color:#bbb}
+#set input{width:100%}
+#kb{flex:1;overflow-x:scroll;overflow-y:hidden;position:relative;touch-action:none;background:#000}
+#kb::-webkit-scrollbar{height:14px}#kb::-webkit-scrollbar-thumb{background:#666;border-radius:8px}
+#in{position:relative;height:100%}
+#wrap{display:flex;height:100%}
+.k{position:relative}
+.w{width:var(--w);height:100%;background:linear-gradient(#f4f4f4,#fff 70%,#ddd);border:1px solid #333;border-radius:0 0 8px 8px;flex-shrink:0}
+.b{position:absolute;top:0;width:calc(var(--w)*.6);height:62%;background:linear-gradient(#333,#000);border-radius:0 0 6px 6px;z-index:2;box-shadow:0 3px 5px #000a}
+.k span{display:none;position:absolute;bottom:6px;width:100%;text-align:center;font-size:11px;pointer-events:none}
+.w span{color:#555}.b span{color:#ccc;bottom:4px}
+body.lab .k span,.k.c span{display:block}
+.w.on{background:linear-gradient(#ffd9a8,var(--ac))}.b.on{background:linear-gradient(#ff9f43,#b45f10)}
+#hint{position:fixed;inset:auto 0 40% 0;text-align:center;display:none;pointer-events:none;color:#ffd;font-size:15px}
+@media(orientation:portrait){#hint{display:block;animation:f 5s forwards}}
+@keyframes f{80%{opacity:1}to{opacity:0}}
+body.pfs #hint{display:none}
+#fb{position:fixed;top:6px;right:6px;z-index:9;display:none;opacity:.7;padding:6px 10px}
+body.pfs #fb{display:block}
+body.pfs #bar{display:none}
+body.pfs.menu #bar{display:flex;position:fixed;top:0;left:0;right:46px;z-index:8;border-radius:0 0 10px 0}
+body.pfs #set.show{position:fixed;top:44px;left:0;right:0;z-index:8;max-height:60vh}
+@media(orientation:portrait){body.pfs{position:fixed;top:0;left:0;width:100vh!important;height:100vw!important;transform-origin:top left;transform:translateX(100vw) rotate(90deg)}}
+#rp{position:fixed;left:8px;bottom:22px;z-index:7;background:#232530;padding:6px;border-radius:10px;display:none;gap:6px;align-items:center;box-shadow:0 2px 10px #000a}#rp.show{display:flex}#rp audio{height:34px;max-width:46vw}
+</style></head><body>
+<div id="bar">
+ <select id="ins"></select>
+ <button id="fs">⛶ ফুলস্ক্রিন</button>
+ <button id="mv">✋ সরানো</button>
+ <button id="zo">➖</button><button id="zi">➕</button>
+ <button id="od">◀ অক্টেভ</button><button id="ou">অক্টেভ ▶</button>
+ <select id="ch"><option value="0">একক নোট</option><option value="0,4,7">মেজর কর্ড</option><option value="0,3,7">মাইনর কর্ড</option><option value="0,4,7,10">৭th কর্ড</option><option value="0,12">অক্টেভ</option><option value="0,7">পাওয়ার (৫ম)</option></select>
+ <button id="hd">🦶 হোল্ড</button>
+ <button id="lb">🔤 নোট নাম</button>
+ <button id="rc">⏺ রেকর্ড</button><button id="mt">🔔 টিক</button><input id="bpm" type="number" min="30" max="240" value="100" style="width:64px;background:#343748;color:#fff;border:0;border-radius:8px;padding:8px"><span>BPM</span>
+ <button id="st">⚙ সেটিং</button>
+</div>
+<div id="set"></div>
+<div id="rp"><audio id="ra" controls></audio><a id="rd" download="recording.wav"><button>⬇ ডাউনলোড</button></a><button id="rx">✖</button></div>
+<div id="kb"><div id="in"><div id="wrap"></div></div></div>
+<button id="fb">☰</button>
+<div id="hint">📱 ফোন আড়াআড়ি (ল্যান্ডস্ক্যাপ) করে ধরুন</div>
+<script>
+const $=s=>document.querySelector(s);
+const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+// [id, নাম, গ্রুপ, অসিলেটর[[wave,detune,mul,level]] বা পার্কাশন-টাইপ, attack, decay, sustain, filterMul, extra]
+const IN=[
+['gt','গিটার (Guitar)',0,[['sawtooth',0,1,.5],['triangle',0,2,.2]],.003,1.4,0,5,{sw:1}],
+['vn','বেহালা (Violin)',0,[['sawtooth',-5,1,.35],['sawtooth',5,1,.35]],.12,.1,.85,4,{vib:14}],
+['st','সেতার (Sitar)',0,[['sawtooth',0,1,.4],['sawtooth',12,2,.25]],.003,2.6,0,7,{sw:1,q:9}],
+['uk','ইউকুলেলে (Ukulele)',0,[['triangle',0,1,.6],['sine',0,2,.3]],.002,.7,0,6,{sw:1}],
+['hp','হার্প (Harp)',0,[['sine',0,1,.6],['triangle',0,2,.2]],.003,2.2,0,9,{}],
+['bj','ব্যাঞ্জো (Banjo)',0,[['sawtooth',0,1,.4],['square',0,2,.15]],.002,.55,0,9,{q:3,sw:1}],
+['md','ম্যান্ডোলিন (Mandolin)',0,[['triangle',-9,1,.4],['triangle',9,1,.4]],.002,.8,0,7,{sw:1}],
+['fl','ফ্লুট (Flute)',1,[['sine',0,1,.7],['sine',0,2,.12]],.07,.1,.9,6,{vib:9}],
+['bs','বাঁশুরি (Bansuri)',1,[['sine',0,1,.7],['triangle',0,2,.15]],.1,.1,.9,5,{vib:14}],
+['sx','স্যাক্সোফোন (Saxophone)',1,[['sawtooth',0,1,.35],['square',0,1,.15]],.05,.1,.8,3,{vib:10,q:2}],
+['tr','ট্রাম্পেট (Trumpet)',1,[['sawtooth',0,1,.4]],.04,.1,.85,4,{q:2}],
+['cl','ক্ল্যারিনেট (Clarinet)',1,[['square',0,1,.3]],.05,.1,.85,2.5,{vib:6}],
+['tb','ট্রমবোন (Trombone)',1,[['sawtooth',0,1,.4]],.08,.1,.85,2.5,{}],
+['tu','টিউবা (Tuba)',1,[['sawtooth',0,.5,.4],['sine',0,1,.3]],.1,.1,.9,2,{}],
+['bg','ব্যাগপাইপ (Bagpipes)',1,[['sawtooth',-14,1,.3],['sawtooth',14,1,.3],['square',0,2,.1]],.02,.1,1,6,{q:3}],
+['pn','পিয়ানো (Piano)',2,[['triangle',0,1,.6],['sine',0,2,.25],['sine',0,3,.1]],.004,1.8,0,7,{sw:1}],
+['hm','হারমোনিয়াম (Harmonium)',2,[['sawtooth',-7,1,.3],['sawtooth',7,1,.3],['square',0,.5,.1]],.04,.1,.9,4,{}],
+['ac','অ্যাকর্ডিয়ন (Accordion)',2,[['sawtooth',-10,1,.25],['sawtooth',10,1,.25],['square',0,2,.1]],.05,.1,.9,5,{vib:4}],
+['sy','সিন্থেসাইজার (Synthesizer)',2,[['sawtooth',-12,1,.3],['sawtooth',12,1,.3]],.02,.3,.7,5,{q:6}],
+['po','পাইপ অরগান (Pipe organ)',2,[['sine',0,1,.4],['sine',0,2,.3],['sine',0,.5,.3],['sine',0,4,.1]],.03,.1,1,10,{}],
+['eg','ইলেকট্রিক গিটার (Electric Guitar)',3,[['sawtooth',0,1,.4],['square',7,1,.25]],.003,1.6,.25,5,{q:5}],
+['th','থেরেমিন (Theremin)',3,[['sine',0,1,.8]],.15,.1,1,20,{vib:28}],
+['mc','MIDI কন্ট্রোলার (সিন্থ লিড)',3,[['square',0,1,.3],['sawtooth',0,.5,.3]],.01,.2,.8,7,{q:3}],
+['xy','জাইলোফোন (Xylophone)',4,[['sine',0,1,.7],['sine',0,3.98,.25]],.002,.45,0,20,{}],
+['dr','ড্রাম (Drums) – কী অনুযায়ী কিট',4,'drum'],
+['tbl','তবলা (Tabla)',4,'tabla'],
+['tp','তিম্পানি (Timpani)',4,'timp'],
+['mr','মারাকাস (Maracas)',4,'mar'],
+['tm','তম্বুরিন (Tambourine)',4,'tamb'],
+['cg','কঙ্গো (Conga)',4,'conga']];
+const GN=['🎻 তারের যন্ত্র','🎺 বাতাসের যন্ত্র','🎹 কিবোর্ড যন্ত্র','⚡ ইলেকট্রনিক','🥁 তাল / ঘাতজনিত'];
+GN.forEach((g,i)=>{const og=document.createElement('optgroup');og.label=g;IN.forEach((x,j)=>{if(x[2]==i)og.insertAdjacentHTML('beforeend',`<option value="${j}">${x[1]}</option>`)});$('#ins').appendChild(og)});
+$('#ins').value=15;
+
+// সেটিং স্লাইডার
+const S={mv:.6,bp:4,vol:.8,echo:.15,et:.3,rev:.25,sus:.5,sur:0,sr:.3,tr:0,pan:.6};
+const SL=[['mv','🔔 টিক ভলিউম',0,1,.01],['bp','🎵 বিট/মাপ',2,8,1],['vol','🔊 ভলিউম',0,1,.01],['echo','🔁 ইকো',0,1,.01],['et','⏱ ইকো সময় (সে.)',.05,1,.01],['rev','🏛 রিভার্ব',0,1,.01],['sus','〰 সাসটেইন',.05,4,.05],['sur','🎧 সারাউন্ড (ঘূর্ণন)',0,1,.01],['sr','🌀 সারাউন্ড গতি',.05,2,.01],['pan','↔ স্টেরিও ছড়ানো',0,1,.01],['tr','🎼 ট্রান্সপোজ (সেমিটোন)',-12,12,1]];
+SL.forEach(([k,l,a,b,s])=>{const d=document.createElement('label');d.innerHTML=`${l} <b id="v${k}">${S[k]}</b><input type=range min=${a} max=${b} step=${s} value=${S[k]}>`;d.querySelector('input').oninput=e=>{S[k]=+e.target.value;$('#v'+k).textContent=S[k];apply()};$('#set').appendChild(d)});
+
+// অডিও
+let recDest,mg,ac,bus,master,eg,del,fb,rv,lfo,lg,sp,NB;
+function ir(){const n=Math.floor(ac.sampleRate*1.5),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}return b}
+function init(){
+ if(ac){if(ac.state!='running')ac.resume();return}
+ ac=new(window.AudioContext||window.webkitAudioContext)();
+ bus=ac.createGain();master=ac.createGain();sp=ac.createStereoPanner();const cp=ac.createDynamicsCompressor();
+ bus.connect(sp);
+ eg=ac.createGain();del=ac.createDelay(1.5);fb=ac.createGain();fb.gain.value=.4;bus.connect(eg);eg.connect(del);del.connect(fb);fb.connect(del);del.connect(sp);
+ const rc=ac.createConvolver();rc.buffer=ir();rv=ac.createGain();bus.connect(rv);rv.connect(rc);rc.connect(sp);
+ lfo=ac.createOscillator();lg=ac.createGain();lfo.connect(lg);lg.connect(sp.pan);lfo.start();
+ cp.threshold.value=-14;cp.knee.value=12;cp.ratio.value=8;cp.attack.value=.003;cp.release.value=.2;sp.connect(cp);cp.connect(master);master.connect(ac.destination);recDest=ac.createMediaStreamDestination();master.connect(recDest);mg=ac.createGain();mg.connect(ac.destination);
+ NB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ apply();
+}
+function apply(){if(!ac)return;master.gain.value=S.vol;eg.gain.value=S.echo;del.delayTime.value=S.et;rv.gain.value=S.rev;lg.gain.value=S.sur;lfo.frequency.value=S.sr}
+
+function perc(k,m,f,vel,g,t){
+ const env=(d,l)=>{g.gain.setValueAtTime(vel*l,t);g.gain.exponentialRampToValueAtTime(.001,t+d)};
+ const tone=(f0,f1,d,ty='sine')=>{const o=ac.createOscillator();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,20),t+d*.5);o.connect(g);o.start(t);o.stop(t+d)};
+ const noise=(ft,fq,d,Q=1)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=NB;b.type=ft;b.frequency.value=fq;b.Q.value=Q;s.connect(b);b.connect(g);s.start(t);s.stop(t+d)};
+ if(k=='drum'){[()=>{env(.4,1);tone(150,45,.4)},()=>{env(.25,.8);tone(200,120,.15,'triangle');noise('highpass',1500,.25)},()=>{env(.06,.5);noise('highpass',7000,.06)},()=>{env(.3,.5);noise('highpass',7000,.3)},()=>{env(.35,.8);tone(220,110,.35)},()=>{env(.4,.8);tone(160,80,.4)},()=>{env(.5,.9);tone(110,55,.5)},()=>{env(1.2,.6);noise('highpass',4000,1.2)}][m%8]()}
+ else if(k=='tabla'){env(.5,1);tone(f*1.5,f,.5);noise('bandpass',f*3,.04,2)}
+ else if(k=='timp'){env(2,1);tone(f/2,f/2.2,2);noise('lowpass',300,.08)}
+ else if(k=='conga'){env(.35,1);tone(f*1.3,f,.35);noise('bandpass',f*4,.03,2)}
+ else if(k=='mar'){env(.12,.6);noise('highpass',6000,.12)}
+ else{env(.5,.5);noise('highpass',8000,.5)}
+}
+
+function voice(m,vel){
+ const I=IN[$('#ins').value],t=ac.currentTime,f=440*Math.pow(2,(m-69)/12);
+ const g=ac.createGain(),p=ac.createStereoPanner();
+ p.pan.value=Math.max(-1,Math.min(1,(m-64)/36*S.pan));g.connect(p);p.connect(bus);
+ if(typeof I[3]=='string'){perc(I[3],m,f,vel,g,t);return{stop(){}}}
+ const [,, ,os,a,d,s,fm,x]=I,L=[];
+ const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=Math.min(x.q||1,2.5);
+ const fc=Math.min(f*fm,7000);fl.frequency.setValueAtTime(fc,t);
+ if(x.sw)fl.frequency.setTargetAtTime(Math.max(f*1.5,250),t,.25);
+ fl.connect(g);
+ let lgn;if(x.vib){const l=ac.createOscillator();lgn=ac.createGain();l.frequency.value=5.5;lgn.gain.value=x.vib;l.connect(lgn);l.start(t);L.push(l)}
+ os.forEach(([w,dt,mul,lv])=>{const o=ac.createOscillator();o.type=w;o.frequency.value=f*mul;o.detune.value=dt;const gg=ac.createGain();gg.gain.value=lv;o.connect(gg);gg.connect(fl);o.start(t);L.push(o);if(lgn)lgn.connect(o.detune)});
+ const A=Math.max(a,.015),top=vel*.4/Math.sqrt(chordNotes().length);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(top,t+A);
+ g.gain.setTargetAtTime(top*s,t+A,(d*(.4+S.sus))/3);
+ let done=0;return{stop(){if(done)return;done=1;const rel=.1+S.sus*(s?1:.5),n=Math.max(ac.currentTime,t+A+.05);g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(0,n,rel/4);L.forEach(o=>{try{o.stop(n+rel*2+.1)}catch(_){}});L[L.length-1].onended=()=>{try{p.disconnect();fl.disconnect()}catch(_){}}}};
+}
+
+// বাজানো
+let hold=false,held=[],tr=0;const ACT=[];
+const keyEl={};
+const wrap=$('#wrap'),inn=$('#in'),kb=$('#kb');
+let wi=0;
+for(let m=21;m<=108;m++){
+ const n=m%12,b=[1,3,6,8,10].includes(n),d=document.createElement('div');
+ d.className='k '+(b?'b':'w')+(n==0?' c':'');d.dataset.m=m;keyEl[m]=d;
+ d.innerHTML=`<span>${NN[n]}${Math.floor(m/12)-1}</span>`;
+ if(b){d.style.left=`calc(var(--w)*${wi} - var(--w)*.3)`;inn.appendChild(d)}else{wi++;wrap.appendChild(d)}
+}
+$('#set').insertAdjacentHTML('beforeend','<div style="grid-column:1/-1;font-size:11px;color:#888">Creator: Mohammod Abdul Awal · Dept. of English, National University · awal.sorkar.144@gmail.com</div>');
+inn.style.width=`calc(var(--w)*${wi})`;
+function chordNotes(){return $('#ch').value.split(',').map(Number)}
+function start(el,e){
+ const r=el.getBoundingClientRect(),vel=.4+.6*Math.min(1,Math.max(0,((e?e.clientY:r.top+r.height*.7)-r.top)/r.height));
+ el.classList.add('on');
+ const m=+el.dataset.m;
+ const vs=chordNotes().map(i=>voice(m+i+S.tr,vel));ACT.push(...vs);while(ACT.length>24)ACT.shift().stop();return{el,vs};
+}
+function stopV(o){o.el.classList.remove('on');o.vs.forEach(v=>{if(hold)held.push(v);else{const i=ACT.indexOf(v);if(i>=0)ACT.splice(i,1);v.stop()}})}
+function setHold(h){hold=h;$('#hd').classList.toggle('on',h);if(!h){held.forEach(v=>v.stop());held=[]}}
+let move=false;const P=new Map();
+inn.addEventListener('pointerdown',e=>{if(move)return;const k=e.target.closest('.k');if(!k)return;init();P.set(e.pointerId,start(k,e));e.preventDefault()});
+inn.addEventListener('pointermove',e=>{const c=P.get(e.pointerId);if(!c)return;const el=document.elementFromPoint(e.clientX,e.clientY),k=el&&el.closest&&el.closest('.k');if(k&&k!==c.el){stopV(c);P.set(e.pointerId,start(k,e))}});
+const up=e=>{const c=P.get(e.pointerId);if(c){stopV(c);P.delete(e.pointerId)}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('contextmenu',e=>e.preventDefault());
+
+// কিবোর্ড (পিসি)
+let oct=4;const KM='awsedftgyhujkolp;'.split(''),KD={};
+addEventListener('keydown',e=>{
+ if(e.repeat||e.target.tagName=='SELECT'||e.target.tagName=='INPUT')return;
+ if(e.code=='Space'){setHold(true);e.preventDefault();return}
+ const i=KM.indexOf(e.key.toLowerCase());if(i<0||KD[e.key])return;
+ const el=keyEl[12*(oct+1)+i];if(!el)return;init();KD[e.key]=start(el)});
+addEventListener('keyup',e=>{if(e.code=='Space'){setHold(false);return}const c=KD[e.key];if(c){stopV(c);delete KD[e.key]}});
+
+// জুম ও সরানো
+let W=56;
+function setW(x){const c=(kb.scrollLeft+kb.clientWidth/2)/inn.offsetWidth;W=Math.max(24,Math.min(140,x));document.documentElement.style.setProperty('--w',W+'px');kb.scrollLeft=c*inn.offsetWidth-kb.clientWidth/2}
+function goOct(o){oct=Math.max(0,Math.min(7,o));const el=keyEl[12*(oct+1)]||keyEl[21];kb.scrollTo({left:el.offsetLeft-20,behavior:'smooth'})}
+$('#zi').onclick=()=>setW(W*1.2);$('#zo').onclick=()=>setW(W/1.2);
+$("#od").onclick=()=>goOct(oct-1);$("#ou").onclick=()=>goOct(oct+1);
+$('#mv').onclick=e=>{move=!move;e.target.classList.toggle('on',move);e.target.textContent=move?'🎹 বাজান':'✋ সরানো'};
+$('#hd').onclick=()=>setHold(!hold);
+$('#lb').onclick=e=>{e.target.classList.toggle('on',document.body.classList.toggle('lab'))};
+$('#st').onclick=e=>{e.target.classList.toggle('on',$('#set').classList.toggle('show'))};
+let lx=0,pd=0;
+kb.addEventListener('touchstart',e=>{if(move){lx=e.touches[0].clientX;pd=0}},{passive:true});
+kb.addEventListener('touchmove',e=>{if(!move)return;
+ if(e.touches.length==2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)setW(W*d/pd);pd=d}
+ else kb.scrollLeft-=e.touches[0].clientX-lx;
+ lx=e.touches[0].clientX;e.preventDefault()},{passive:false});
+kb.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey)setW(W*(e.deltaY<0?1.1:.9));else kb.scrollLeft+=e.deltaX||e.deltaY},{passive:false});
+
+// ফুলস্ক্রিন + ল্যান্ডস্ক্যাপ
+let mr,chunks=[],recOn=false,tm,t0,mOn=false,mTimer,nextT=0,beat=0,pend=0,rurl;
+function tick(t,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1900:1300;o.connect(g);g.connect(mg);g.gain.setValueAtTime(Math.max(S.mv,.001),t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.start(t);o.stop(t+.06)}
+function sched(){const sp=60/(+$('#bpm').value||100);while(nextT<ac.currentTime+.15){tick(nextT,beat%S.bp==0);beat++;nextT+=sp}}
+function mStart(){init();mOn=true;beat=0;nextT=ac.currentTime+.06;sched();mTimer=setInterval(sched,25);$('#mt').classList.add('on')}
+function mStop(){mOn=false;clearInterval(mTimer);$('#mt').classList.remove('on')}
+$('#mt').onclick=()=>mOn?mStop():mStart();
+function wav(b){const c=b.numberOfChannels,n=b.length,v=new DataView(new ArrayBuffer(44+n*c*2)),w=(o,s)=>[...s].forEach((ch,i)=>v.setUint8(o+i,ch.charCodeAt(0)));
+ w(0,'RIFF');v.setUint32(4,36+n*c*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,b.sampleRate,true);v.setUint32(28,b.sampleRate*c*2,true);v.setUint16(32,c*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*c*2,true);
+ const ch=[...Array(c)].map((_,i)=>b.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let k=0;k<c;k++){const x=Math.max(-1,Math.min(1,ch[k][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}
+ return new Blob([v],{type:'audio/wav'})}
+async function done(){
+ clearInterval(tm);recOn=false;$('#rc').classList.remove('on');$('#rc').textContent='⏺ রেকর্ড';
+ const raw=new Blob(chunks,{type:mr.mimeType});let blob=raw,ext='webm';
+ try{blob=wav(await ac.decodeAudioData(await raw.arrayBuffer()));ext='wav'}catch(_){}
+ if(rurl)URL.revokeObjectURL(rurl);rurl=URL.createObjectURL(blob);
+ $('#ra').src=rurl;$('#rd').href=rurl;$('#rd').download='recording.'+ext;$('#rp').classList.add('show')}
+$('#rx').onclick=()=>{$('#ra').pause();$('#rp').classList.remove('show')};
+$('#rc').onclick=()=>{
+ if(recOn){mr.stop();return}
+ if(pend){clearTimeout(pend);pend=0;$('#rc').classList.remove('on');$('#rc').textContent='⏺ রেকর্ড';return}
+ init();
+ const begin=()=>{pend=0;chunks=[];mr=new MediaRecorder(recDest.stream);mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};mr.onstop=done;mr.start();recOn=true;t0=Date.now();$('#rc').textContent='⏹ 0 সে.';tm=setInterval(()=>$('#rc').textContent='⏹ '+((Date.now()-t0)/1000|0)+' সে.',250)};
+ $('#rc').classList.add('on');
+ if(mOn){mStop();mStart();$('#rc').textContent='… গণনা';pend=setTimeout(begin,S.bp*60000/(+$('#bpm').value||100))}else begin()};
+let pfs=false;
+function fake(on){pfs=on;document.body.classList.toggle('pfs',on);document.body.classList.remove('menu');$('#fs').classList.toggle('on',on)}
+$('#fb').onclick=()=>document.body.classList.toggle('menu')
+$('#fs').onclick=async()=>{
+ if(pfs||document.fullscreenElement){try{if(document.fullscreenElement)await document.exitFullscreen();screen.orientation.unlock()}catch(_){}fake(false);return}
+ try{await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(_){}}catch(_){}
+ fake(true)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&pfs)fake(false)});
+setTimeout(()=>{kb.scrollLeft=keyEl[60].offsetLeft-kb.clientWidth/2+W},50);
+</script></body></html>
